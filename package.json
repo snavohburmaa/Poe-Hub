@@ -1,0 +1,23 @@
+{
+  "name": "poehub",
+  "version": "1.0.0",
+  "description": "PoeHub - the cockroach community forum",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "next": "16.1.6",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "bcryptjs": "^2.4.3",
+    "@supabase/supabase-js": "^2.45.0"
+  },
+  "devDependencies": {
+    "eslint": "^9",
+    "eslint-config-next": "^16.1.6"
+  }
+}
