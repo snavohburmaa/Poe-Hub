@@ -20,8 +20,10 @@ export default function NewPostPage() {
     const fd = new FormData(e.target);
     try {
       const res = await fetch('/api/posts', { method: 'POST', body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      const text = await res.text();
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch {}
+      if (!res.ok) throw new Error(data.error || `Upload failed (HTTP ${res.status}).`);
       router.push(`/posts/${data.post.id}`);
     } catch (err) {
       if (err.message.includes('logged in')) {
