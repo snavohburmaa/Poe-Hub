@@ -1,3 +1,4 @@
+// username without @domain (for UI labels)
 export function displayName(user) {
   if (!user) return '???';
   const u = String(user.username || '');
@@ -5,6 +6,7 @@ export function displayName(user) {
   return at > 0 ? u.slice(0, at) : u;
 }
 
+// "5m ago" / "3h ago" / "2d ago" relative timestamp
 export function timeAgo(iso) {
   const then = new Date(iso).getTime();
   const diff = Math.max(0, Date.now() - then);
@@ -18,6 +20,7 @@ export function timeAgo(iso) {
   return new Date(iso).toLocaleDateString();
 }
 
+// first letter of displayName, uppercase (for avatar circle)
 export function avatarInitial(user) {
   if (!user) return '?';
   return (displayName(user) || '?')[0].toUpperCase();

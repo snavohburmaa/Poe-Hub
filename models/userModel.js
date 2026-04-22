@@ -14,12 +14,14 @@ function rowToUser(row) {
   };
 }
 
+// list every user row
 async function all() {
   const { data, error } = await supabase.from('users').select('*');
   if (error) throw error;
   return (data || []).map(rowToUser);
 }
 
+// fetch one user by id
 async function findById(id) {
   const { data, error } = await supabase
     .from('users').select('*').eq('id', Number(id)).maybeSingle();
@@ -27,6 +29,7 @@ async function findById(id) {
   return rowToUser(data);
 }
 
+// fetch one user by username (case-insensitive)
 async function findByUsername(username) {
   const { data, error } = await supabase
     .from('users').select('*').ilike('username', String(username)).maybeSingle();
@@ -34,6 +37,7 @@ async function findByUsername(username) {
   return rowToUser(data);
 }
 
+// signup: hash password + insert new user
 async function create({ username, email, password }) {
   const hash = bcrypt.hashSync(password, 10);
   const { data, error } = await supabase
@@ -51,18 +55,21 @@ async function create({ username, email, password }) {
   return rowToUser(data);
 }
 
+// login: check password against stored hash
 async function verify(username, password) {
   const user = await findByUsername(username);
   if (!user) return null;
   return bcrypt.compareSync(password, user.password) ? user : null;
 }
 
+// strip password + email for safe public exposure
 function publicView(user) {
   if (!user) return null;
   const { password, email, ...rest } = user;
   return rest;
 }
 
+// username without the @domain part
 function displayName(user) {
   if (!user) return '???';
   const u = String(user.username || '');
@@ -70,6 +77,7 @@ function displayName(user) {
   return at > 0 ? u.slice(0, at) : u;
 }
 
+// deterministic avatar color from username seed
 function pickColor(seed) {
   const palette = ['#ff9000', '#ffb347', '#ff6a00', '#ffd166', '#ff7849', '#f9a826'];
   let h = 0;

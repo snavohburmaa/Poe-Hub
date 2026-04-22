@@ -9,6 +9,7 @@ if (!url || !key) {
   );
 }
 
+// singleton Supabase client (server-only; uses service-role key)
 export const supabase = createClient(url, key, {
   auth: { persistSession: false, autoRefreshToken: false }
 });

@@ -11,12 +11,14 @@ function rowToComment(row) {
   };
 }
 
+// every comment row
 async function all() {
   const { data, error } = await supabase.from('comments').select('*');
   if (error) throw error;
   return (data || []).map(rowToComment);
 }
 
+// comments on one post, oldest first
 async function findByPost(postId) {
   const { data, error } = await supabase
     .from('comments').select('*')
@@ -26,6 +28,7 @@ async function findByPost(postId) {
   return (data || []).map(rowToComment);
 }
 
+// all comments by one user
 async function findByUser(userId) {
   const { data, error } = await supabase
     .from('comments').select('*').eq('user_id', Number(userId));
@@ -33,6 +36,7 @@ async function findByUser(userId) {
   return (data || []).map(rowToComment);
 }
 
+// add a comment on a post
 async function create({ postId, userId, body }) {
   const { data, error } = await supabase
     .from('comments')
@@ -47,6 +51,7 @@ async function create({ postId, userId, body }) {
   return rowToComment(data);
 }
 
+// delete a comment by id
 async function remove(id) {
   const { error } = await supabase.from('comments').delete().eq('id', Number(id));
   if (error) throw error;

@@ -14,12 +14,14 @@ function rowToNotification(row) {
   };
 }
 
+// every notification row
 async function all() {
   const { data, error } = await supabase.from('notifications').select('*');
   if (error) throw error;
   return (data || []).map(rowToNotification);
 }
 
+// one user's notifications, newest first
 async function forUser(userId) {
   const { data, error } = await supabase
     .from('notifications').select('*')
@@ -29,6 +31,7 @@ async function forUser(userId) {
   return (data || []).map(rowToNotification);
 }
 
+// unread count for the navbar badge
 async function unreadCount(userId) {
   const { count, error } = await supabase
     .from('notifications')
@@ -39,6 +42,7 @@ async function unreadCount(userId) {
   return count || 0;
 }
 
+// emit a notification (skips self-actions)
 async function create({ userId, actorId, type, postId, message }) {
   if (Number(userId) === Number(actorId)) return null;
   const { data, error } = await supabase
@@ -56,6 +60,7 @@ async function create({ userId, actorId, type, postId, message }) {
   return rowToNotification(data);
 }
 
+// mark all of a user's notifications as read
 async function markAllRead(userId) {
   const { error } = await supabase
     .from('notifications').update({ read: true })

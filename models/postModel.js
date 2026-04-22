@@ -25,6 +25,7 @@ function rowToPost(row) {
   };
 }
 
+// all posts, newest first (with likes + comment count)
 async function all() {
   const { data, error } = await supabase
     .from('posts').select(SELECT_WITH_RELATIONS)
@@ -33,6 +34,7 @@ async function all() {
   return (data || []).map(rowToPost);
 }
 
+// one post by id
 async function findById(id) {
   const { data, error } = await supabase
     .from('posts').select(SELECT_WITH_RELATIONS)
@@ -41,6 +43,7 @@ async function findById(id) {
   return rowToPost(data);
 }
 
+// all posts by one author (for profile page)
 async function findByUser(userId) {
   const { data, error } = await supabase
     .from('posts').select(SELECT_WITH_RELATIONS)
@@ -50,6 +53,7 @@ async function findByUser(userId) {
   return (data || []).map(rowToPost);
 }
 
+// insert a new post
 async function create({ userId, title, body, species, photo }) {
   const { data, error } = await supabase
     .from('posts')
@@ -66,6 +70,7 @@ async function create({ userId, title, body, species, photo }) {
   return rowToPost(data);
 }
 
+// edit an existing post (partial fields)
 async function update(id, patch) {
   const dbPatch = {};
   if ('title'   in patch) dbPatch.title   = patch.title;
@@ -79,11 +84,13 @@ async function update(id, patch) {
   return rowToPost(data);
 }
 
+// delete a post by id
 async function remove(id) {
   const { error } = await supabase.from('posts').delete().eq('id', Number(id));
   if (error) throw error;
 }
 
+// like if not liked, unlike if already liked
 async function toggleLike(postId, userId) {
   const pid = Number(postId);
   const uid = Number(userId);
@@ -110,6 +117,7 @@ async function toggleLike(postId, userId) {
 // Left as a callable for backward compatibility with existing API routes.
 async function bumpCommentCount() {}
 
+// home feed: score + sort posts by engagement, recency, photo boost, affinity
 async function rankedFeed(opts = {}) {
   const interacted = opts.interactedPostIds || new Set();
   const now = Date.now();
