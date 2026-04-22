@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
 import * as Post from '@/models/postModel';
 import * as Comment from '@/models/commentModel';
 import * as User from '@/models/userModel';
 import { getSession } from '@/utils/session';
+import { supabase } from '@/utils/supabase';
+
+const PHOTO_BUCKET = 'post-photos';
 
 async function attachAuthor(post) {
   const author = User.publicView(await User.findById(post.userId));
@@ -43,13 +44,14 @@ export async function POST(request) {
 
     let photoPath = null;
     if (photoFile && typeof photoFile !== 'string' && photoFile.size > 0) {
-      const buffer = Buffer.from(await photoFile.arrayBuffer());
       const safeName = (photoFile.name || 'photo').replace(/[^a-zA-Z0-9._-]/g, '_');
-      const filename = `${Date.now()}-${Math.round(Math.random() * 1e9)}-${safeName}`;
-      const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-      if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-      fs.writeFileSync(path.join(uploadDir, filename), buffer);
-      photoPath = `/uploads/${filename}`;
+      const key = `${Date.now()}-${Math.round(Math.random() * 1e9)}-${safeName}`;
+      const { error: upErr } = await supabase.storage
+        .from(PHOTO_BUCKET)
+        .upload(key, photoFile, { contentType: photoFile.type || 'image/jpeg', upsert: false });
+      if (upErr) throw upErr;
+      const { data: pub } = supabase.storage.from(PHOTO_BUCKET).getPublicUrl(key);
+      photoPath = pub.publicUrl;
     }
 
     if (!caption && !photoPath) {
